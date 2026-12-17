@@ -16,6 +16,8 @@ from pathlib import Path
 OUT = Path(__file__).with_name("fraud_monitoring.lvdash.json")
 
 PERCENT = {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 2}}
+# Always two decimals, so a narrow axis (0.29% to 0.31%) does not round two ticks to the same label.
+PERCENT_2DP = {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
 COMPACT = {
     "type": "number",
     "abbreviation": "compact",
@@ -120,7 +122,9 @@ def counter(name, title, dataset, measure_name, fmt, x, y):
     }
 
 
-def chart(name, kind, title, dataset, x_field, x_scale, y_measure, x, y, orders=None):
+def chart(
+    name, kind, title, dataset, x_field, x_scale, y_measure, x, y, orders=None, y_format=None
+):
     x_name, x_expr = x_field
     return {
         "widget": {
@@ -135,7 +139,7 @@ def chart(name, kind, title, dataset, x_field, x_scale, y_measure, x, y, orders=
                         "fieldName": measure(y_measure)[0],
                         "scale": {"type": "quantitative"},
                         "displayName": y_measure,
-                        "format": PERCENT if "rate" in y_measure else COMPACT,
+                        "format": y_format or (PERCENT if "rate" in y_measure else COMPACT),
                     },
                 },
                 "frame": {"title": title, "showTitle": True},
@@ -289,6 +293,7 @@ def layout():
             "Fraud rate",
             6,
             8,
+            y_format=PERCENT_2DP,
         ),
         text("section-where", ["## Where the fraud is"], 0, 13, 12, 1),
         chart(

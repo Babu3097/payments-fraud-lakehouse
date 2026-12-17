@@ -566,7 +566,7 @@
                   "format": {
                     "type": "number-percent",
                     "decimalPlaces": {
-                      "type": "max",
+                      "type": "exact",
                       "places": 2
                     }
                   }
